@@ -1,0 +1,9 @@
+{
+  "timetable": [
+    { "id": 1, "day": "Monday", "subject": "Mathematics II", "faculty": "Dr. Alan Turing", "time": "09:00 AM - 10:30 AM" },
+    { "id": 2, "day": "Monday", "subject": "Database Management Systems", "faculty": "Prof. Grace Hopper", "time": "11:00 AM - 12:30 PM" },
+    { "id": 3, "day": "Tuesday", "subject": "Data Structures", "faculty": "Dr. Donald Knuth", "time": "01:30 PM - 03:00 PM" },
+    { "id": 4, "day": "Wednesday", "subject": "Software Engineering", "faculty": "Prof. Margaret Hamilton", "time": "10:00 AM - 11:30 AM" },
+    { "id": 5, "day": "Thursday", "subject": "Computer Networks", "faculty": "Dr. Vint Cerf", "time": "02:00 PM - 03:30 PM" }
+  ]
+}

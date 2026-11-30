@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Q2: Employee Status Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 30px auto; padding: 20px; }
+        .employee-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 12px 5px; }
+        .employee-name { font-size: 16px; font-weight: bold; }
+        .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; text-transform: uppercase; margin-right: 15px; }
+        .status-active { background-color: #d4edda; color: #155724; }
+        .status-inactive { background-color: #f8d7da; color: #721c24; }
+        .btn-toggle { padding: 6px 12px; cursor: pointer; border: 1px solid #ccc; background-color: #fff; border-radius: 4px; }
+        .btn-toggle:hover { background-color: #f0f0f0; }
+        .error-msg { color: red; font-weight: bold; margin-bottom: 15px; display: none; }
+    </style>
+</head>
+<body>
+
+    <h2>Employee Dashboard</h2>
+    <div id="errorMessage" class="error-msg"></div>
+    <div id="employeeList">Loading employees...</div>
+
+    <script>
+        const API_URL = 'http://localhost:3001/employees';
+        const employeeListDiv = document.getElementById('employeeList');
+        const errorDiv = document.getElementById('errorMessage');
+
+        // Fetch Employees using XMLHttpRequest
+        function fetchEmployees() {
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', API_URL, true);
+            xhr.onload = function() {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    const employees = JSON.parse(xhr.responseText);
+                    renderEmployees(employees);
+                } else {
+                    showGlobalError("Failed to fetch employees.");
+                }
+            };
+            xhr.onerror = function() {
+                showGlobalError("Network error occurred.");
+            };
+            xhr.send();
+        }
+
+        // Render functions
+        function renderEmployees(employees) {
+            employeeListDiv.innerHTML = '';
+            employees.forEach(emp => {
+                const row = document.createElement('div');
+                row.className = 'employee-row';
+                row.id = `emp-row-${emp.id}`;
+                row.innerHTML = `
+                    <span class="employee-name">${emp.name}</span>
+                    <div>
+                        <span id="badge-${emp.id}" class="status-badge status-${emp.status}">${emp.status}</span>
+                        <button class="btn-toggle" onclick="toggleStatus('${emp.id}', '${emp.status}')">Toggle Status</button>
+                    </div>
+                `;
+                employeeListDiv.appendChild(row);
+            });
+        }
+
+        // Toggle and PATCH function
+        function toggleStatus(id, currentStatus) {
+            const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+            
+            // 1. Instantly Update UI (Optimistic Rendering)
+            updateUI(id, newStatus);
+
+            // 2. Send PATCH Request via XMLHttpRequest
+            const xhr = new XMLHttpRequest();
+            xhr.open('PATCH', `${API_URL}/${id}`, true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+
+            xhr.onload = function() {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    // Update was successful; update toggle handler argument state
+                    const btn = document.querySelector(`#emp-row-${id} button`);
+                    btn.setAttribute('onclick', `toggleStatus('${id}', '${newStatus}')`);
+                } else {
+                    // Revert UI on Server Failure
+                    revertUI(id, currentStatus, "Server failed to update status.");
+                }
+            };
+
+            xhr.onerror = function() {
+                // Revert UI on Network Failure
+                revertUI(id, currentStatus, "Network error. Reverting status.");
+            };
+
+            xhr.send(JSON.stringify({ status: newStatus }));
+        }
+
+        function updateUI(id, status) {
+            errorDiv.style.display = 'none';
+            const badge = document.getElementById(`badge-${id}`);
+            badge.className = `status-badge status-${status}`;
+            badge.textContent = status;
+        }
+
+        function revertUI(id, oldStatus, errorMsg) {
+            updateUI(id, oldStatus);
+            const btn = document.querySelector(`#emp-row-${id} button`);
+            btn.setAttribute('onclick', `toggleStatus('${id}', '${oldStatus}')`);
+            showGlobalError(errorMsg);
+        }
+
+        function showGlobalError(msg) {
+            errorDiv.textContent = msg;
+            errorDiv.style.display = 'block';
+            setTimeout(() => { errorDiv.style.display = 'none'; }, 4000);
+        }
+
+        // Initialize Page
+        fetchEmployees();
+    </script>
+</body>
+</html>

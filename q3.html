@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Q3: Task Manager</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 30px auto; padding: 20px; }
+        .filter-section { margin-bottom: 20px; }
+        .task-list { list-style: none; padding: 0; }
+        .task-item { display: flex; align-items: center; justify-content: space-between; border: 1px solid #eee; padding: 12px; margin-bottom: 8px; border-radius: 4px; }
+        .task-title { margin-left: 10px; }
+        .completed-task .task-title { text-decoration: line-through; color: #888; }
+        .priority-badge { font-size: 11px; font-weight: bold; text-transform: uppercase; padding: 2px 6px; border-radius: 3px; }
+        .priority-high { background-color: #f8d7da; color: #721c24; }
+        .priority-medium { background-color: #fff3cd; color: #856404; }
+        .priority-low { background-color: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+
+    <h2>Task Manager</h2>
+    
+    <div class="filter-section">
+        <label for="sortFilter">Filter / Sort By: </label>
+        <select id="sortFilter">
+            <option value="all">Show All</option>
+            <option value="low">Low Priority</option>
+            <option value="medium">Medium Priority</option>
+            <option value="high">High Priority</option>
+            <option value="completed">Completed</option>
+        </select>
+    </div>
+
+    <ul id="taskList" class="task-list"></ul>
+
+    <script>
+        $(document).ready(function() {
+            const API_URL = 'http://localhost:3002/tasks';
+
+            function loadTasks() {
+                const selectedFilter = $('#sortFilter').val();
+                let queryParams = {};
+
+                // Use json-server syntax for filtering/querying endpoints
+                if (selectedFilter === 'completed') {
+                    queryParams = { completed: true };
+                } else if (selectedFilter !== 'all') {
+                    queryParams = { priority: selectedFilter };
+                }
+
+                $.ajax({
+                    url: API_URL,
+                    type: 'GET',
+                    data: queryParams,
+                    success: function(tasks) {
+                        renderTasks(tasks);
+                    },
+                    error: function() {
+                        alert("Error retrieving tasks from server.");
+                    }
+                });
+            }
+
+            function renderTasks(tasks) {
+                const list = $('#taskList');
+                list.empty();
+
+                tasks.forEach(task => {
+                    const itemClass = task.completed ? 'task-item completed-task' : 'task-item';
+                    const checkedState = task.completed ? 'checked' : '';
+                    
+                    const taskLi = `
+                        <li class="${itemClass}" data-id="${task.id}">
+                            <div>
+                                <input type="checkbox" class="task-toggle" ${checkedState}>
+                                <span class="task-title">${task.title}</span>
+                            </div>
+                            <span class="priority-badge priority-${task.priority}">${task.priority}</span>
+                        </li>
+                    `;
+                    list.append(taskLi);
+                });
+            }
+
+            // Detect drop-down filtering option change
+            $('#sortFilter').on('change', function() {
+                loadTasks();
+            });
+
+            // Detect checkbox validation on runtime elements
+            $('#taskList').on('change', '.task-toggle', function() {
+                const li = $(this).closest('li');
+                const taskId = li.data('id');
+                const isCompleted = this.checked;
+
+                $.ajax({
+                    url: `${API_URL}/${taskId}`,
+                    type: 'PATCH',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ completed: isCompleted }),
+                    success: function() {
+                        if (isCompleted) {
+                            li.addClass('completed-task');
+                        } else {
+                            li.removeClass('completed-task');
+                        }
+                    },
+                    error: function() {
+                        alert("Failed to update status. Reverting change.");
+                        this.checked = !isCompleted; // revert interface value
+                    }
+                });
+            });
+
+            // Initial load
+            loadTasks();
+        });
+    </script>
+</body>
+</html>

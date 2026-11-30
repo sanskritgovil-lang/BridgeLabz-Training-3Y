@@ -1,0 +1,9 @@
+{
+  "products": [
+    { "id": 1, "name": "Wireless Mouse", "price": 25.99, "image": "https://picsum.photos/seed/mouse/150" },
+    { "id": 2, "name": "Mechanical Keyboard", "price": 89.99, "image": "https://picsum.photos/seed/keyboard/150" },
+    { "id": 3, "name": "Gaming Monitor 27\"", "price": 249.99, "image": "https://picsum.photos/seed/monitor/150" },
+    { "id": 4, "name": "Bluetooth Headphones", "price": 59.99, "image": "https://picsum.photos/seed/headphones/150" },
+    { "id": 5, "name": "USB-C Hub adapter", "price": 19.99, "image": "https://picsum.photos/seed/hub/150" }
+  ]
+}

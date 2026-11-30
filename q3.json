@@ -1,0 +1,9 @@
+{
+  "tasks": [
+    { "id": 1, "title": "Setup repository structure", "priority": "high", "completed": true },
+    { "id": 2, "title": "Design user landing page", "priority": "medium", "completed": false },
+    { "id": 3, "title": "Write unit integration tests", "priority": "high", "completed": false },
+    { "id": 4, "title": "Draft project documentation", "priority": "low", "completed": false },
+    { "id": 5, "title": "Fix layout rendering bugs", "priority": "medium", "completed": true }
+  ]
+}

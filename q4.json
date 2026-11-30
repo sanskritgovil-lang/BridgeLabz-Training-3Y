@@ -1,0 +1,23 @@
+{
+  "users": [
+    { "id": 1, "name": "User A" },
+    { "id": 2, "name": "User B" },
+    { "id": 3, "name": "User C" },
+    { "id": 4, "name": "User D" },
+    { "id": 5, "name": "User E" }
+  ],
+  "orders": [
+    { "id": 101, "item": "Keyboard", "amount": 1 },
+    { "id": 102, "item": "Laptop Sleeve", "amount": 2 },
+    { "id": 103, "item": "Desk Mat", "amount": 1 },
+    { "id": 104, "item": "USB Cable", "amount": 3 },
+    { "id": 105, "item": "Type-C Adapter", "amount": 1 }
+  ],
+  "products": [
+    { "id": 201, "title": "Keycap Set" },
+    { "id": 202, "title": "Ergonomic Chair" },
+    { "id": 203, "title": "Adjustable Desk" },
+    { "id": 204, "title": "Webcam HD" },
+    { "id": 205, "title": "LED Strip Lights" }
+  ]
+}

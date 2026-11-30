@@ -1,0 +1,9 @@
+{
+  "employees": [
+    { "id": "1", "name": "Alice Smith", "status": "active" },
+    { "id": "2", "name": "Bob Johnson", "status": "inactive" },
+    { "id": "3", "name": "Charlie Brown", "status": "active" },
+    { "id": "4", "name": "Diana Prince", "status": "active" },
+    { "id": "5", "name": "Evan Wright", "status": "inactive" }
+  ]
+}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Q5: College Timetable Viewer</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 30px auto; padding: 20px; }
+        .control-group { margin-bottom: 25px; }
+        select { padding: 8px 15px; font-size: 15px; width: 100%; max-width: 250px; }
+        .class-card { border: 1px solid #e0e0e0; border-left: 5px solid #007bff; padding: 15px; border-radius: 4px; margin-bottom: 12px; background-color: #fff; }
+        .class-subject { font-size: 18px; font-weight: bold; color: #333; margin-bottom: 5px; }
+        .class-detail { margin: 3px 0; color: #666; font-size: 14px; }
+        .empty-timetable { text-align: center; padding: 40px 10px; color: #777; font-style: italic; background-color: #f9f9f9; border-radius: 4px; border: 1px dashed #ccc; }
+    </style>
+</head>
+<body>
+
+    <h2>College Timetable</h2>
+
+    <div class="control-group">
+        <label for="daySelect">Select Day: </label>
+        <select id="daySelect">
+            <option value="">-- Choose a Day --</option>
+            <option value="Monday">Monday</option>
+            <option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option>
+            <option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option>
+            <option value="Saturday">Saturday</option>
+            <option value="Sunday">Sunday</option>
+        </select>
+    </div>
+
+    <div id="timetableOutput">
+        <div class="empty-timetable">Please pick a weekday above to view classes.</div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3004/timetable';
+        const daySelect = document.getElementById('daySelect');
+        const outputDiv = document.getElementById('timetableOutput');
+
+        daySelect.addEventListener('change', async function() {
+            const selectedDay = this.value;
+
+            if (!selectedDay) {
+                outputDiv.innerHTML = '<div class="empty-timetable">Please pick a weekday above to view classes.</div>';
+                return;
+            }
+
+            try {
+                // Fetch dynamic query parameters using URLSearchParams
+                const response = await fetch(`${API_BASE}?day=${selectedDay}`);
+                if (!response.ok) throw new Error("Could not fetch timetable entries");
+
+                const schedule = await response.json();
+                renderTimetable(schedule);
+
+            } catch (err) {
+                outputDiv.innerHTML = `<div class="empty-timetable" style="color:red; border-color:red;">Error checking timetable.</div>`;
+            }
+        });
+
+        function renderTimetable(classes) {
+            outputDiv.innerHTML = '';
+
+            // If query results array is empty
+            if (classes.length === 0) {
+                outputDiv.innerHTML = '<div class="empty-timetable">No classes today.</div>';
+                return;
+            }
+
+            classes.forEach(cls => {
+                const card = document.createElement('div');
+                card.className = 'class-card';
+                card.innerHTML = `
+                    <div class="class-subject">${cls.subject}</div>
+                    <div class="class-detail"><strong>Faculty:</strong> ${cls.faculty}</div>
+                    <div class="class-detail"><strong>Time:</strong> ${cls.time}</div>
+                `;
+                outputDiv.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>

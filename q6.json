@@ -1,0 +1,9 @@
+{
+  "users": [
+    { "id": 1, "name": "Jane Doe", "email": "jane@example.com" },
+    { "id": 2, "name": "Admin User", "email": "admin@gla.ac.in" },
+    { "id": 3, "name": "John Smith", "email": "john@smith.org" },
+    { "id": 4, "name": "Student A", "email": "abc@gmail.com" },
+    { "id": 5, "name": "Faculty Staff", "email": "faculty@gla.ac.in" }
+  ]
+}

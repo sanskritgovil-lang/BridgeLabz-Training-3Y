@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Q1: Real-Time Live Search</title>
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 30px auto; padding: 20px; }
+        .search-box { width: 100%; padding: 10px; font-size: 16px; margin-bottom: 20px; box-sizing: border-box; }
+        .loading { display: none; color: #555; font-style: italic; margin-bottom: 15px; }
+        .product-card { display: flex; align-items: center; border: 1px solid #ddd; border-radius: 5px; padding: 10px; margin-bottom: 10px; }
+        .product-card img { width: 60px; height: 60px; object-fit: cover; margin-right: 15px; border-radius: 4px; }
+        .product-info h3 { margin: 0 0 5px 0; font-size: 16px; }
+        .product-info p { margin: 0; color: #888; }
+        .no-results { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h2>Product Search</h2>
+    <input type="text" id="searchInput" class="search-box" placeholder="Type to search products...">
+    <div id="loading" class="loading">Searching...</div>
+    <div id="results"></div>
+
+    <script>
+        $(document).ready(function() {
+            const API_URL = 'http://localhost:3000/products';
+
+            // Debounce variable to prevent flooding API on fast typing
+            let timeout = null;
+
+            $('#searchInput').on('input', function() {
+                const query = $(this).val().trim();
+                clearTimeout(timeout);
+
+                // Clear results immediately if input is empty
+                if (query === '') {
+                    $('#results').html('');
+                    $('#loading').hide();
+                    return;
+                }
+
+                $('#loading').show();
+
+                // Wait 300ms after user finishes typing to send API request
+                timeout = setTimeout(function() {
+                    $.ajax({
+                        url: API_URL,
+                        type: 'GET',
+                        data: { q: query },
+                        success: function(response) {
+                            $('#loading').hide();
+                            $('#results').html('');
+
+                            if (response.length === 0) {
+                                $('#results').html('<p class="no-results">No products found</p>');
+                            } else {
+                                response.forEach(product => {
+                                    const card = `
+                                        <div class="product-card">
+                                            <img src="${product.image}" alt="${product.name}">
+                                            <div class="product-info">
+                                                <h3>${product.name}</h3>
+                                                <p>$${product.price.toFixed(2)}</p>
+                                            </div>
+                                        </div>
+                                    `;
+                                    $('#results').append(card);
+                                });
+                            }
+                        },
+                        error: function() {
+                            $('#loading').hide();
+                            $('#results').html('<p class="no-results">Error loading search results.</p>');
+                        }
+                    });
+                }, 300);
+            });
+        });
+    </script>
+</body>
+</html>
